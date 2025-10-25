@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Morse Code Converter</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- Navigation Bar -->
+<div class="nav-bar">
+    <div class="nav-item active" data-screen="home">
+        <div class="nav-icon">🏠</div>
+        <div class="nav-text">Home</div>
+    </div>
+    <div class="nav-item" data-screen="learn">
+        <div class="nav-icon">📚</div>
+        <div class="nav-text">Learn</div>
+    </div>
+    <div class="nav-item" data-screen="settings">
+        <div class="nav-icon">⚙️</div>
+        <div class="nav-text">Settings</div>
+    </div>
+</div>
+
+<!-- Home Screen -->
+<div class="screen" id="homeScreen">
+    <h1>Morse Code Converter</h1>
+
+    <div class="selection-box" id="selectionBox">
+        <h3>Select Conversion Type</h3>
+        <button onclick="startConversion('textToMorse')">Text → Morse</button>
+        <button onclick="startConversion('morseToText')">Morse → Text</button>
+    </div>
+
+    <div class="converter-box" id="converterBox" style="display:none; opacity:0;">
+        <button class="back-btn" onclick="goBack()">← Back</button>
+        
+        <!-- Sound controls for text to morse -->
+        <div id="soundControls" class="sound-controls" style="display: none;">
+            <div class="speed-control">
+                <div class="control-label">
+                    <span>Speed:</span>
+                    <span id="speedValue">1.0x</span>
+                </div>
+                <input type="range" min="0.5" max="2" step="0.1" value="1" class="control-slider" id="speedSlider">
+            </div>
+            
+            <div class="volume-control">
+                <div class="control-label">
+                    <span>Volume:</span>
+                    <span id="volumeValue">50%</span>
+                </div>
+                <input type="range" min="0" max="100" step="1" value="50" class="control-slider" id="volumeSlider">
+            </div>
+            
+            <div class="sound-buttons">
+                <button class="sound-btn play" onclick="playMorseSound()">🔊 Play Sound</button>
+                <button class="sound-btn stop" onclick="stopMorseSound()" disabled>⏹️ Stop</button>
+            </div>
+        </div>
+        
+        <!-- Morse input buttons for morse to text -->
+        <div id="morseInputButtons" class="morse-input-buttons" style="display: none;">
+            <button class="morse-btn dot" onclick="addMorseCharacter('.')">.</button>
+            <button class="morse-btn dash" onclick="addMorseCharacter('-')">-</button>
+            <button class="morse-btn slash" onclick="addMorseCharacter('/')">/</button>
+            <button class="morse-btn space" onclick="addMorseCharacter(' ')">Space</button>
+            <button class="morse-btn backspace" onclick="backspaceMorse()">⌫</button>
+        </div>
+        
+        <div id="inputGroup">
+            <textarea id="inputField" placeholder=""></textarea>
+        </div>
+        
+        <div class="action-buttons">
+            <button onclick="copyOutput()">📋 Copy Output</button>
+            <button id="shareBtn" onclick="shareOutput()" style="display: none;">📤 Share</button>
+            <button id="downloadBtn" onclick="downloadOutput()" style="display: none;">💾 Download</button>
+        </div>
+        
+        <div id="output">Your converted result will appear here...</div>
+    </div>
+</div>
+
+<!-- Learn Morse Screen -->
+<div class="screen" id="learnScreen" style="display:none;">
+    <h1>Learn Morse Code</h1>
+    
+    <div class="learn-box">
+        <div class="learn-tabs">
+            <div class="learn-tab active" data-tab="letters">Letters</div>
+            <div class="learn-tab" data-tab="numbers">Numbers</div>
+            <div class="learn-tab" data-tab="specials">Special Characters</div>
+            <div class="learn-tab" data-tab="reference">Quick Reference</div>
+        </div>
+        
+        <div class="learn-container">
+            <!-- Letters Section -->
+            <div class="learn-content active" id="lettersContent">
+                <h3>Letters</h3>
+                <table class="learn-table">
+                    <thead>
+                        <tr>
+                            <th>Character</th>
+                            <th>Morse Code</th>
+                        </tr>
+                    </thead>
+                    <tbody id="lettersTable">
+                        <!-- Letters will be populated by JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- Numbers Section -->
+            <div class="learn-content" id="numbersContent">
+                <h3>Numbers</h3>
+                <table class="learn-table">
+                    <thead>
+                        <tr>
+                            <th>Character</th>
+                            <th>Morse Code</th>
+                        </tr>
+                    </thead>
+                    <tbody id="numbersTable">
+                        <!-- Numbers will be populated by JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- Special Characters Section -->
+            <div class="learn-content" id="specialsContent">
+                <h3>Special Characters</h3>
+                <table class="learn-table">
+                    <thead>
+                        <tr>
+                            <th>Character</th>
+                            <th>Morse Code</th>
+                        </tr>
+                    </thead>
+                    <tbody id="specialsTable">
+                        <!-- Special characters will be populated by JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- Quick Reference Section -->
+            <div class="learn-content" id="referenceContent">
+                <h3>Quick Reference</h3>
+                <table class="learn-table">
+                    <thead>
+                        <tr>
+                            <th>Symbol</th>
+                            <th>Meaning</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="character-cell">.</td>
+                            <td class="morse-cell">Dot (short)</td>
+                        </tr>
+                        <tr>
+                            <td class="character-cell">-</td>
+                            <td class="morse-cell">Dash (long)</td>
+                        </tr>
+                        <tr>
+                            <td class="character-cell">Space</td>
+                            <td class="morse-cell">Between letters</td>
+                        </tr>
+                        <tr>
+                            <td class="character-cell">/</td>
+                            <td class="morse-cell">Between words</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Settings Screen -->
+<div class="screen" id="settingsScreen" style="display:none;">
+    <h1>Settings</h1>
+    
+    <div class="settings-box">
+        <div class="setting-item">
+            <div>
+                <div class="setting-label">Dark Mode</div>
+                <div class="setting-description">Toggle between light and dark themes</div>
+            </div>
+            <label class="toggle-switch">
+                <input type="checkbox" id="darkModeToggle">
+                <span class="toggle-slider"></span>
+            </label>
+        </div>
+        
+        <div style="margin-top: 30px; text-align: center;">
+            <button class="back-btn" onclick="resetSettings()">Reset to Defaults</button>
+        </div>
+    </div>
+</div>
+
+<!-- Toast -->
+<div id="toast">Copied!</div>
+
+<script src="script.js"></script>
+</body>
+</html>
